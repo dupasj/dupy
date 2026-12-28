@@ -29,7 +29,8 @@
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
     "typecheck": "tsc -p tsconfig.test.json",
     "clean": "git clean -fdx",
-    "prod:clean": "node -e \"for (const f of fs.readdirSync('.')) if (!['dist','node_modules','package.json','package-lock.json'].includes(f)) fs.rmSync(f,{recursive:true,force:true})\""
+    "prod:clean": "node -e \"for (const f of fs.readdirSync('.')) if (!['dist','node_modules','package.json','package-lock.json'].includes(f)) fs.rmSync(f,{recursive:true,force:true})\"",
+    "prod:unlink": "npm pkg set main=src/index.ts types=src/index.ts && npm pkg set \"files=[\\\"src\\\"]\" --json"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
