@@ -13,11 +13,10 @@
   "license": "ISC",
   "author": "",
   "type": "commonjs",
-  "main": "src/index.ts",
-  "types": "src/index.d.ts",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "files": [
-    "dist",
-    "src"
+    "dist"
   ],
   "scripts": {
     "start": "tsx src/index.ts",
@@ -26,10 +25,11 @@
     "debug:dev": "tsx watch --inspect src/index.ts",
     "prod:build": "tsc -p tsconfig.json",
     "prod:start": "node dist/index.js",
-    "prod:link": "npm pkg set main=dist/index.js types=dist/index.d.ts",
+    "prod:link": "npm pkg set main=dist/index.js types=dist/index.d.ts && npm pkg set \"files=[\\\"dist\\\"]\" --json",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
     "typecheck": "tsc -p tsconfig.test.json",
-    "clean": "git clean -fdx"
+    "clean": "git clean -fdx",
+    "prod:clean": "node -e \"for (const f of fs.readdirSync('.')) if (!['dist','node_modules','package.json','package-lock.json'].includes(f)) fs.rmSync(f,{recursive:true,force:true})\""
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

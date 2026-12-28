@@ -9,6 +9,7 @@ A Zod-like TypeScript schema validation library, written from scratch. Schemas p
 - `npm run typecheck`: type-checks `src` and `tests`, including type-level tests
 - `npm run prod:build`: compiles `src` to `dist` (does not clean first)
 - `npm run clean`: deletes all untracked and ignored files, including `node_modules`, `dist` and `.env`
+- `npm run prod:clean`: deletes everything except `dist`, `node_modules`, `package.json` and `package-lock.json`, **including sources and `.git`**
 - `npm run dev`: runs `src/index.ts` in watch mode
 
 There is no linter configured.
