@@ -1,4 +1,4 @@
-name: dupy
+name: dupy-watch
 
 services:
   node:

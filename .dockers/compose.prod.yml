@@ -1,4 +1,4 @@
-name: dupy
+name: dupy-prod
 
 services:
   node:
