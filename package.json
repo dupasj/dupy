@@ -24,13 +24,12 @@
     "dev": "tsx watch src/index.ts",
     "debug:start": "tsx --inspect-brk src/index.ts",
     "debug:dev": "tsx watch --inspect src/index.ts",
-    "prod:build": "npm run prod:clean && tsc -p tsconfig.json",
+    "prod:build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.json",
     "prod:start": "node dist/index.js",
     "prod:link": "npm run prod:build && npm pkg set main=dist/index.js types=dist/index.d.ts && npm link",
-    "prod:clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
+    "prod:clean": "git clean -fdx -e /dist -e /node_modules",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
-    "typecheck": "tsc -p tsconfig.test.json",
-    "clean": "git clean -fdx -e /dist -e /node_modules"
+    "typecheck": "tsc -p tsconfig.test.json"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
