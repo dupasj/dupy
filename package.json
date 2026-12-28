@@ -29,7 +29,8 @@
     "prod:link": "npm run prod:build && npm pkg set main=dist/index.js types=dist/index.d.ts && npm link",
     "prod:clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
-    "typecheck": "tsc -p tsconfig.test.json"
+    "typecheck": "tsc -p tsconfig.test.json",
+    "clean": "git clean -fdx -e /dist -e /node_modules"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
