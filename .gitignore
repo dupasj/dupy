@@ -1,0 +1,9 @@
+.env
+
+node_modules
+dist
+
+.zed
+.idea
+.vs-code
+.claude/settings.local.json

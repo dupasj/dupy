@@ -1,0 +1,9 @@
+name: dupy
+
+services:
+  node:
+    image: dupy:latest
+    init: true
+    build:
+      context: ..
+      dockerfile: .dockers/Dockerfile.prod

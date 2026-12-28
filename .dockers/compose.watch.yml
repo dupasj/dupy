@@ -1,0 +1,12 @@
+name: dupy
+
+services:
+  node:
+    image: dupy:watch
+    init: true
+    build:
+      context: ..
+      dockerfile: .dockers/Dockerfile.watch
+    volumes:
+      - ../src:/app/src
+      - ../tsconfig.json:/app/tsconfig.json

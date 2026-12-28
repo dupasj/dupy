@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-28T05:47:53.799Z",
+  "entries": [
+    "brainstorming",
+    "code-review-checklist",
+    "docker-expert",
+    "javascript-testing-patterns",
+    "lint-and-validate",
+    "npm-package-exports-audit",
+    "systematic-debugging",
+    "test-driven-development",
+    "typescript-advanced-types",
+    "zod-validation-expert"
+  ]
+}
