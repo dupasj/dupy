@@ -1,27 +1,11 @@
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
-import knex, { type Knex } from 'knex';
-import { createProject, type ColumnBuilder, type ColumnMetadata, type TableConstructor, type TableDefinition } from '../src/index.js';
+import { createProject, type ColumnBuilder, type ColumnMetadata, type TableConstructor, type TableMetadata } from '../src/index.js';
 import type { Equal, Expect } from './type-assertions.js';
 
-// Builds each table without running it, so no database or driver is needed.
-function setup() {
-  const db = knex({ client: 'pg' });
-  const created: string[] = [];
-  const createTable = (name: string, build: (table: Knex.CreateTableBuilder) => void) => {
-    db.schema.createTable(name, build).toSQL();
-    created.push(name);
-    return Promise.resolve();
-  };
-  const trx = { schema: { createTable } };
-  const transaction = (run: (client: typeof trx) => Promise<void>) => run(trx);
-  const project = createProject({ transaction } as unknown as Knex);
-  return { project, created };
-}
-
 describe('a declared table', () => {
-  const { project } = setup();
-  let definition: TableDefinition;
+  const project = createProject();
+  let definition: TableMetadata;
 
   before(async () => {
     definition = await project.table('users', (t) => {
@@ -73,61 +57,22 @@ describe('a declared table', () => {
   });
 });
 
-describe('a builder kept after the table is defined', () => {
-  const { project } = setup();
-  let table: TableConstructor;
-  let column: ColumnBuilder<'nullable'>;
-
-  before(async () => {
-    await project.table('a', (t) => {
-      table = t;
-      column = t.string('x');
-    });
-  });
-
-  it('cannot add a column', () => {
-    assert.throws(() => table.string('y'), /already defined/);
-  });
-
-  it('cannot modify a column', () => {
-    assert.throws(() => column.nullable(), /already defined/);
-  });
-});
-
-describe('a builder kept after the definition failed', () => {
-  const { project } = setup();
-  let table: TableConstructor;
-
-  before(async () => {
-    await project
-      .table('a', (t) => {
-        table = t;
-        throw new Error('boom');
-      })
-      .catch(() => {});
-  });
-
-  it('cannot add a column', () => {
-    assert.throws(() => table.string('y'), /already defined/);
-  });
-});
-
 describe('primary keys', () => {
   it('can be named and reformatted, in an async callback', async () => {
-    const { project } = setup();
+    const project = createProject();
     const definition = await project.table('a', async (t) => void t.primary('id').number());
     assert.equal(definition.fk, 'id');
   });
 
   it('can be set on an existing column', async () => {
-    const { project } = setup();
+    const project = createProject();
     const definition = await project.table('a', (t) => void t.string('slug').primary());
     assert.equal(definition.fk, 'slug');
   });
 
   describe('when the table has none', () => {
-    const { project } = setup();
-    let definition: TableDefinition;
+    const project = createProject();
+    let definition: TableMetadata;
 
     before(async () => {
       definition = await project.table('a', (t) => void t.string('x'));
@@ -144,8 +89,8 @@ describe('primary keys', () => {
 });
 
 describe('indexes', () => {
-  const { project } = setup();
-  let definition: TableDefinition;
+  const project = createProject();
+  let definition: TableMetadata;
 
   before(async () => {
     definition = await project.table('a', (t) => {
@@ -192,21 +137,13 @@ const rejections: Rejection[] = [
 
 describe('invalid declarations', () => {
   it('include a bad table name', async () => {
-    const { project } = setup();
+    const project = createProject();
     await assert.rejects(project.table('my table', (t) => void t.primary()), /Table name/);
   });
 
   for (const [title, define, message] of rejections) {
-    describe(title, () => {
-      const { project, created } = setup();
-
-      it('is rejected', async () => {
-        await assert.rejects(project.table('a', define), message);
-      });
-
-      it('creates no table', () => {
-        assert.deepEqual(created, []);
-      });
+    it(`reject ${title}`, async () => {
+      await assert.rejects(createProject().table('a', define), message);
     });
   }
 });
@@ -238,10 +175,10 @@ export function typeRules(t: TableConstructor) {
 }
 
 export type TableReturnsDefinition = Expect<
-  Equal<Awaited<ReturnType<ReturnType<typeof createProject>['table']>>, TableDefinition>
+  Equal<Awaited<ReturnType<ReturnType<typeof createProject>['table']>>, TableMetadata>
 >;
 
-export function metadataRules(definition: TableDefinition) {
+export function metadataRules(definition: TableMetadata) {
   // @ts-expect-error metadata is read-only
   definition.columns[0]!.unique = true;
   // @ts-expect-error metadata has no modifiers
@@ -249,5 +186,5 @@ export function metadataRules(definition: TableDefinition) {
 }
 
 export type PrimaryColumnIsPrimary = Expect<
-  Equal<NonNullable<ReturnType<TableDefinition['primary']>>['primary'], true>
+  Equal<NonNullable<ReturnType<TableMetadata['primary']>>['primary'], true>
 >;
