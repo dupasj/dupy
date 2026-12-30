@@ -2,7 +2,7 @@ import type { ColumnMetadata } from './metadata.js';
 
 export type FormatColumn = 'string' | 'number' | 'boolean' | 'timestamp' | 'enum';
 export type IndexColumn = 'primary' | 'unique';
-export type Modifier = 'nullable' | IndexColumn | Exclude<FormatColumn, 'boolean' | 'enum'>;
+export type Modifier = 'nullable' | IndexColumn | Exclude<FormatColumn, 'boolean'>;
 
 /** Never exists at runtime: carries the value type of a column or a table. */
 export declare const output: unique symbol;
@@ -23,6 +23,9 @@ interface Modifiers<T, K extends Modifier> {
   string(): Column<string, Exclude<K, FormatColumn>>;
   number(): Column<number, Exclude<K, FormatColumn>>;
   timestamp(): Column<Date, Exclude<K, FormatColumn>>;
+  enum<const V extends readonly [string, ...string[]]>(
+    values: V,
+  ): Column<V[number], Exclude<K, FormatColumn>>;
 }
 
 /** An immutable column, exposing only the modifiers still allowed on it. */

@@ -36,6 +36,12 @@ export type InfersEnum = Expect<
   Equal<dupy.infer<typeof members>, { role: 'admin' | 'guest'; status: 'on' | 'off' | null }>
 >;
 
+const roles = dupy.table('roles', { id: dupy.primary().enum(['admin', 'guest']) });
+
+export type InfersPrimaryEnum = Expect<
+  Equal<dupy.infer<typeof roles>, { id: 'admin' | 'guest' }>
+>;
+
 const withOptional = (flag: boolean) =>
   dupy.table('a', { id: dupy.primary(), ...(flag && { note: dupy.string() }) });
 
@@ -90,6 +96,16 @@ describe('a declared table', () => {
     assert.deepEqual(column.metadata.values, ['a']);
   });
 
+  it('takes an enum as the primary key format', () => {
+    assert.equal(roles.primary()?.format, 'enum');
+    assert.deepEqual(roles.primary()?.values, ['admin', 'guest']);
+  });
+
+  it('lists a repeated enum value once, in first-seen order', () => {
+    assert.deepEqual(dupy.enum(['b', 'a', 'b']).metadata.values, ['b', 'a']);
+    assert.deepEqual(dupy.primary().enum(['a', 'a']).metadata.values, ['a']);
+  });
+
   it('returns null for an unknown column', () => {
     assert.equal(users.column('missing'), null);
   });
@@ -127,9 +143,11 @@ const rejections: [title: string, define: () => unknown, message: RegExp][] = [
   ['a second primary key format', () => wide(dupy.primary().string()).number(), /changed to number/],
   ['an enum without values', () => dupy.enum([] as never), /at least one value/],
   ['an enum value that is not a string', () => dupy.enum([1] as never), /must be a string/],
-  ['the same enum value twice', () => dupy.enum(['a', 'a']), /"a" is listed twice/],
   ['a unique enum', () => wide(dupy.enum(['a'])).unique(), /cannot be made unique/],
   ['a primary enum', () => wide(dupy.enum(['a'])).primary(), /cannot be made primary/],
+  ['a second primary key format after an enum', () => wide(dupy.primary().enum(['a'])).string(), /changed to string/],
+  ['changing the format of a plain column to an enum', () => wide(dupy.string()).enum(['a']), /changed to enum/],
+  ['a primary enum key without values', () => dupy.primary().enum([] as never), /at least one value/],
   ['an empty index name', () => dupy.string().index(''), /Index name "" must be/],
   ['the same index twice', () => dupy.string().index('i').index('i'), /index "i" twice/],
   ['index names differing only in case', () => dupy.table('a', { a: dupy.string().index('i'), b: dupy.string().index('I') }), /only in case/],
@@ -171,8 +189,10 @@ export function typeRules() {
   dupy.enum(['a']).primary;
   // @ts-expect-error an enum needs at least one value
   dupy.enum([]);
-  // @ts-expect-error a primary key cannot be an enum
-  dupy.primary().enum;
+  // @ts-expect-error a primary key takes one new format
+  dupy.primary().enum(['a']).string;
+  // @ts-expect-error only a primary key changes format
+  dupy.string().enum;
   dupy.string().unique().nullable();
   dupy.boolean().index('x').nullable().index('y');
 }

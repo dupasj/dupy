@@ -26,9 +26,9 @@ const enumeration = <const V extends readonly [string, ...string[]]>(
   });
 };
 // `enum` is a reserved word, so it can only be the exported name.
-/** A string among `values`. Like a boolean, it can be neither unique nor primary. */
+/** A string among `values`. Like a boolean, `.unique()` and `.primary()` are not offered. */
 export { enumeration as enum };
 
 /** A uuid primary key, whose format can still be changed. */
-export const primary = (): Column<string, 'string' | 'number' | 'timestamp'> =>
+export const primary = (): Column<string, 'string' | 'number' | 'timestamp' | 'enum'> =>
   column('uuid', true);
