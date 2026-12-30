@@ -20,8 +20,14 @@ export function createColumn<T>(metadata: Metadata): Column<T> {
     return next<U>({ format });
   };
 
+  const { values, index } = metadata;
+
   return Object.freeze<Column<T>>({
-    metadata: Object.freeze({ ...metadata, index: Object.freeze([...metadata.index]) }),
+    metadata: Object.freeze({
+      ...metadata,
+      index: Object.freeze([...index]),
+      ...(values && { values: Object.freeze([...values]) }),
+    }),
     nullable() {
       check(!metadata.nullable && !metadata.primary, 'made nullable');
       return next<T | null>({ nullable: true });

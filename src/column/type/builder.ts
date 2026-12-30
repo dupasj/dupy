@@ -1,8 +1,8 @@
 import type { ColumnMetadata } from './metadata.js';
 
-export type FormatColumn = 'string' | 'number' | 'boolean' | 'timestamp';
+export type FormatColumn = 'string' | 'number' | 'boolean' | 'timestamp' | 'enum';
 export type IndexColumn = 'primary' | 'unique';
-export type Modifier = 'nullable' | IndexColumn | Exclude<FormatColumn, 'boolean'>;
+export type Modifier = 'nullable' | IndexColumn | Exclude<FormatColumn, 'boolean' | 'enum'>;
 
 /** Never exists at runtime: carries the value type of a column or a table. */
 export declare const output: unique symbol;

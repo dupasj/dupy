@@ -1,5 +1,6 @@
 import type { Column, IndexColumn } from './type/builder.js';
 import type { ColumnMetadata } from './type/metadata.js';
+import { assertEnumValues } from './util/assert/enum-values.js';
 import { createColumn } from './util/create.js';
 
 function column<T>(format: ColumnMetadata['format'], primary = false) {
@@ -11,6 +12,23 @@ export const number = (): Column<number, 'nullable' | IndexColumn> => column('nu
 export const timestamp = (): Column<Date, 'nullable' | IndexColumn> => column('timestamp');
 /** A boolean can be neither unique nor primary (too predictable). */
 export const boolean = (): Column<boolean, 'nullable'> => column('boolean');
+const enumeration = <const V extends readonly [string, ...string[]]>(
+  values: V,
+): Column<V[number], 'nullable'> => {
+  assertEnumValues(values);
+  return createColumn<V[number]>({
+    format: 'enum',
+    values,
+    nullable: false,
+    primary: false,
+    unique: false,
+    index: [],
+  });
+};
+// `enum` is a reserved word, so it can only be the exported name.
+/** A string among `values`. Like a boolean, it can be neither unique nor primary. */
+export { enumeration as enum };
+
 /** A uuid primary key, whose format can still be changed. */
 export const primary = (): Column<string, 'string' | 'number' | 'timestamp'> =>
   column('uuid', true);
