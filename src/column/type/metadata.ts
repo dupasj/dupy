@@ -10,8 +10,3 @@ export type ColumnMetadata = {
   /** Names of the indexes this column belongs to. */
   readonly index: readonly string[];
 };
-
-/** A column that is still being declared. */
-export type ColumnDraft = {
-  -readonly [K in Exclude<keyof ColumnMetadata, 'index'>]: ColumnMetadata[K];
-} & { index: string[] };

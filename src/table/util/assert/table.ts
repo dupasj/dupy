@@ -1,9 +1,13 @@
-import type { TableMetadata } from '../../type.js';
+import { isNameMatching } from '../../../column/util/name-matching.js';
+import type { Table } from '../../type.js';
 
 /** Checks that need the whole table, since a modifier can follow another column. */
-export function assertValidTable(table: string, definition: TableMetadata) {
-  const { columns } = definition;
+export function assertValidTable(definition: Table) {
+  const { name: table, columns } = definition;
   if (columns.length === 0) throw new Error(`Table "${table}" has no column`);
+
+  const [first, second] = columns.filter((column) => column.primary);
+  if (second) throw new Error(`Primary key already exists on column "${first!.name}"`);
 
   const indexes = new Map<string, string[]>();
   for (const { name, primary, unique, index } of columns) {
@@ -12,6 +16,10 @@ export function assertValidTable(table: string, definition: TableMetadata) {
       throw new Error(`Constraint name "${constraint}" is longer than 63 characters`);
     }
     for (const indexName of index) {
+      const clash = [...indexes.keys()].find(
+        (other) => other !== indexName && isNameMatching(other, indexName),
+      );
+      if (clash) throw new Error(`Index "${indexName}" differs from "${clash}" only in case`);
       indexes.set(indexName, [...(indexes.get(indexName) ?? []), name]);
     }
   }

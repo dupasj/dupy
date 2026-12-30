@@ -1,26 +1,27 @@
-import type { ColumnDraft, ColumnMetadata } from '../../column/type/metadata.js';
-import { createColumn } from '../../column/util/create.js';
-import type { TableConstructor } from '../type.js';
+import { isNameMatching } from '../../column/util/name-matching.js';
+import { assertIdentifier } from '../../util/assert/identifier.js';
+import type { Shape, Table } from '../type.js';
+import { assertValidTable } from './assert/table.js';
 import { createTableMetadata } from './metadata.js';
 
-export function createTableBuilder() {
-  const columns: ColumnDraft[] = [];
-  const metadata = createTableMetadata(columns);
+export function table<S extends Shape>(name: string, shape: S): Table<S> {
+  assertIdentifier('Table', name);
 
-  function add(name: string, format: ColumnMetadata['format'], primary = false) {
-    const draft: ColumnDraft = { name, format, nullable: false, primary, unique: false, index: [] };
-    const builder = createColumn(draft, metadata);
-    columns.push(draft);
-    return builder;
+  const columns = Object.freeze(
+    // An optional column of the shape may be present and set to `undefined`.
+    Object.entries(shape).flatMap(([column, definition]) => {
+      if (definition === undefined) return [];
+      assertIdentifier('Column', column);
+      return [Object.freeze({ name: column, ...definition.metadata })];
+    }),
+  );
+  for (const [i, { name: column }] of columns.entries()) {
+    if (columns.slice(0, i).some((other) => isNameMatching(other.name, column))) {
+      throw new Error(`Column "${column}" already exists`);
+    }
   }
 
-  const table: TableConstructor = {
-    string: (col) => add(col, 'string'),
-    number: (col) => add(col, 'number'),
-    timestamp: (col) => add(col, 'timestamp'),
-    boolean: (col) => add(col, 'boolean'),
-    primary: (col = 'uuid') => add(col, 'uuid', true),
-  };
-
-  return { table, metadata };
+  const definition: Table<S> = Object.freeze({ name, ...createTableMetadata(columns) });
+  assertValidTable(definition);
+  return definition;
 }
