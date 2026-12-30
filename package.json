@@ -27,10 +27,16 @@
     "prod:start": "node dist/index.js",
     "prod:link": "npm pkg set main=dist/index.js types=dist/index.d.ts && npm pkg set \"files=[\\\"dist\\\"]\" --json",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
-    "typecheck": "tsc -p tsconfig.test.json",
+    "typecheck": "tsc -p tsconfig.test.json && tsc -p .claude/hooks",
     "clean": "git clean -fdx",
     "prod:clean": "node -e \"for (const f of fs.readdirSync('.')) if (!['dist','node_modules','package.json','package-lock.json'].includes(f)) fs.rmSync(f,{recursive:true,force:true})\"",
-    "prod:unlink": "npm pkg set main=src/index.ts types=src/index.ts && npm pkg set \"files=[\\\"src\\\"]\" --json"
+    "prod:unlink": "npm pkg set main=src/index.ts types=src/index.ts && npm pkg set \"files=[\\\"src\\\"]\" --json",
+    "test:coverage": "node --import tsx --test --experimental-test-coverage --test-coverage-exclude=\"tests/**\" \"tests/**/*.test.ts\"",
+    "task": "claude --worktree",
+    "task:start": "node .claude/hooks/dev.ts start",
+    "task:stop": "node .claude/hooks/dev.ts stop",
+    "task:logs": "node .claude/hooks/dev.ts logs",
+    "task:build": "node .claude/hooks/dev.ts build"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

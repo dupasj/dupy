@@ -1,0 +1,11 @@
+{
+  "worktree": { "baseRef": "head" },
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/prompt.ts\"", "timeout": 120, "onFailure": "block" }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/stop.ts\"", "timeout": 120 }] }
+    ]
+  }
+}

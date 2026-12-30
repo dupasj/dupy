@@ -7,3 +7,4 @@ dist
 .idea
 .vs-code
 .claude/settings.local.json
+.claude/worktrees/
