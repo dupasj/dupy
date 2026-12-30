@@ -1,5 +1,6 @@
 import { assertIdentifier } from '../../util/assert/identifier.js';
 import type { Column, ColumnDefinition } from '../type/builder.js';
+import { assertEnumValues } from './assert/enum-values.js';
 import { isKeyable } from './is-keyable.js';
 
 type Metadata = ColumnDefinition['metadata'];
@@ -15,13 +16,20 @@ export function createColumn<T>(metadata: Metadata): Column<T> {
   const next = <U = T>(changes: Partial<Metadata>) =>
     createColumn<U>({ ...metadata, ...changes });
 
-  const as = <U>(format: 'string' | 'number' | 'timestamp') => () => {
+  function reformat<U>(format: Metadata['format'], changes?: Partial<Metadata>) {
     check(metadata.format === 'uuid', `changed to ${format}`);
-    return next<U>({ format });
-  };
+    return next<U>({ ...changes, format });
+  }
+  const as = <U>(format: 'string' | 'number' | 'timestamp') => () => reformat<U>(format);
+
+  const { values, index } = metadata;
 
   return Object.freeze<Column<T>>({
-    metadata: Object.freeze({ ...metadata, index: Object.freeze([...metadata.index]) }),
+    metadata: Object.freeze({
+      ...metadata,
+      index: Object.freeze([...index]),
+      ...(values && { values: Object.freeze([...new Set(values)]) }),
+    }),
     nullable() {
       check(!metadata.nullable && !metadata.primary, 'made nullable');
       return next<T | null>({ nullable: true });
@@ -42,5 +50,9 @@ export function createColumn<T>(metadata: Metadata): Column<T> {
     string: as<string>('string'),
     number: as<number>('number'),
     timestamp: as<Date>('timestamp'),
+    enum<const V extends readonly [string, ...string[]]>(values: V) {
+      assertEnumValues(values);
+      return reformat<V[number]>('enum', { values });
+    },
   });
 }
